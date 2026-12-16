@@ -1,0 +1,214 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MIORA · 四人宿舍</title><style>
+*{box-sizing:border-box}body{margin:0;background:#202b32;color:white;font:14px system-ui,"Microsoft Yahei";overflow:hidden}canvas{width:100vw;height:100dvh;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}header,nav,footer{position:fixed;display:flex;align-items:center;gap:9px;background:#102029dc;border:1px solid #ffffff29;border-radius:14px;backdrop-filter:blur(14px);padding:7px}header{left:20px;top:20px;padding:12px 16px}b{color:#99e2df;letter-spacing:2px}nav{left:50%;bottom:24px;transform:translateX(-50%);white-space:nowrap}button{border:0;border-radius:9px;color:inherit;background:transparent;padding:10px 15px;font:inherit;cursor:pointer}button.on,button:hover{background:#afeae6;color:#102029}footer{right:20px;top:20px;padding:12px 16px;font-size:12px}@media(max-width:740px){footer{top:77px;left:20px;right:auto}button{padding:9px}nav{gap:2px}}.clean :is(header,nav,footer){display:none}
+</style><canvas></canvas><header><b>MIORA</b>　四人宿舍</header><footer>拖动环视　WASD 移动　滚轮前进 / 后退　H 隐藏界面</footer><nav><button>过道</button><button>书桌</button><button>回望</button><button>俯瞰</button><button id="light">关灯</button></nav><script>
+const parts={},W=1.8,L=5.64,H=3.12,pi=Math.PI;
+let group='Room',X=0,Z=0,S=1,T=1;
+const white='eeeae0',steel='bbb9b2',wood='e5d1b6',edge='f7e9d4',blue='83c9d5',pale='a5dce3',dark='242932',ink='172333',mesh='177e95',chrome='909599';
+function tri(a,b,c,col,k=0){
+ let out=parts[group]??=[],rgb=col.match(/../g).map(e=>parseInt(e,16)/255);
+ if(S*T<0)[b,c]=[c,b];
+ for(let [x,y,z] of [a,b,c])out.push(X+S*x,y,Z+T*z,...rgb,k)
+}
+function quad(a,b,c,d,col,k){tri(a,b,c,col,k);tri(a,c,d,col,k)}
+function B(x,y,z,w,h,d,col,k=0){
+ let a=Array.from({length:8},(_,i)=>[x+w*((i&1)-.5),y+h*(((i>>1)&1)-.5),z+d*((i>>2)-.5)]);
+ for(let f of ['0231','4576','0154','2673','0462','1375'])quad(...f.split('').map(i=>a[i]),col,k)
+}
+const sub=(a,b)=>a.map((e,i)=>e-b[i]),cross=([x,y,z],[i,j,k])=>[y*k-z*j,z*i-x*k,x*j-y*i],unit=a=>a.map(v=>v/Math.hypot(...a));
+function rod(a,b,r,col,n=10){
+ let v=unit(sub(b,a)),u=unit(cross(v,Math.abs(v[1])>.9?[1,0,0]:[0,1,0])),w=cross(v,u);
+ let p=(q,i)=>q.map((e,j)=>e+r*(u[j]*Math.cos(i*2*pi/n)+w[j]*Math.sin(i*2*pi/n)));
+ for(let i=0;i<n;i++){quad(p(a,i),p(a,i+1),p(b,i+1),p(b,i),col);tri(a,p(a,i+1),p(a,i),col);tri(b,p(b,i),p(b,i+1),col)}
+}
+function line(points,r,c){points.slice(1).forEach((p,i)=>rod(points[i],p,r,c))}
+B(0,-.05,L/2,3.6,.098,L,'9f978a');
+for(let i=0;i<6;i++)for(let j=0;j<10;j++)B(-1.5+.6*i,.001,j==9?5.52:.3+.6*j,.598,.004,j==9?.238:.598,['c5bcaf','c9c1b4','c8beb2'][(i*7+j*5)%3],2)
+for(let s of [-1,1]){
+ B(s*1.85,H/2,L/2,.1,H,L,'faf9f4');B(s*1.79,.05,L/2,.024,.1,L,'b8afa1')
+}
+B(0,H/2,L+.052,3.6,H,.104,'fdfdfb');B(0,.05,L-.01,3.6,.1,.02,'bbb3a8')
+B(0,H/2,-.06,3.6,H,.12,'f3f4f2');B(0,2.93,.28,3.6,.38,.56,'eaeae6')
+group='Ceiling';B(0,H+.05,L/2,3.6,.1,L,'eeeae3')
+for(let z of [1.62,4.01]){B(0,H-.04,z,.21,.08,1.2,steel);B(0,H-.085,z,.17,.02,1.14,'ffffff',3)}
+group='Entrance'
+B(0,1.23,.026,.995,2.46,.055,'aaa394');B(0,1.22,.058,.926,2.385,.018,'59534c')
+B(0,2.265,.076,.873,.275,.02,'ffe2ad',3);B(0,2.105,.079,.929,.046,.031,'b2ab9f')
+B(0,1.04,.08,.899,2.066,.036,'e5cdac',1);B(-.382,.89,.113,.069,.253,.035,dark)
+line([[-.38,.84,.129],[-.38,.84,.17],[-.242,.84,.17]],.012,chrome)
+B(0,1.57,.100,.19,.27,.003,'384e86')
+for(let i=0;i<14;i++)B(0,1.674-i*.016,.103,i%4==0?.118:.158,.004,.003,'d2e1eb')
+rod([0,1.36,.098],[0,1.36,.11],.013,chrome)
+B(-.65,1.14,.017,.154,.09,.035,white)
+for(let i of [-1,1])B(-.65+i*.032,1.14,.04,.05,.065,.01,'dcdcd3')
+for(let s of [-1,1]){
+ X=-s*W;S=s;Z=L/2;T=1;group='Stairs'+s
+ for(let i=0;i<5;i++){
+ let x=.931-i*.198,y=(i+1)*.317;
+ B(x,y/2,0,.198,y,.433,wood,1);B(x+.10,y-.17,0,.012,.291,.399,blue,1)
+ B(x+.112,y-.091,0,.017,.031,.114,chrome);B(x+.114,y-.083,0,.017,.01,.108,white)
+ B(x,y,0,.225,.027,.45,edge,1)
+ for(let z of [-.12,0,.12])B(x+.035,y+.015,z,.096,.002,.027,'c6bc8c')
+ }
+ for(let t of [-1,1]){
+ Z=t===1?.55:L-.55;T=t;let id=(1-s)+(t===1?1:2);group='Bed_'+id;
+ for(let x of [.039,.993])for(let z of [.034,2.012]){
+ B(x,1.032,z,.059,2.064,.06,white)
+ B(x,.044,z,.066,.084,.065,steel)
+ B(x,1.66,z,.063,.114,.065,'d6d3c9')
+ rod([x,2,z],[x,2.848,z],.01,white);rod([x,2.84,.03],[x,2.84,2.013],.009,steel)
+ }
+ for(let z of [.03,2.01])rod([.04,2.84,z],[1,2.84,z],.01,steel)
+ for(let x of [.04,.99]){
+ B(x,1.67,1.023,.056,.126,2.045,white)
+ B(x,1.62,1.023,.061,.012,2.045,steel)
+ }
+ for(let j=0;j<16;j++)B(.51,1.678,.064+j*.128,.933,.044,.125,j%3?'b78856':'c7996a',1)
+ for(let j=0;j<6;j++)B(.51,1.634,.075+j*.377,.92,.05,.036,steel)
+ B(.51,1.75,1.02,.89,.101,1.96,'c0cdd6');B(.51,1.833,.334,.62,.095,.382,'e5e7ed')
+ B(.5,1.82,1.365,.87,.065,1.19,['','b4c4ca','9eaec5','657a96','b3cace'][id])
+ B(1,1.819,.90,.037,.182,1.73,pale)
+ for(let j=0;j<25;j++)for(let y of [1.78,1.863])B(1.02,y,.09+.067*j,.009,.009,.012,'517b85')
+ rod([1,2.038,.035],[1,2.038,1.768],.016,steel)
+ for(let z of [.46,.9,1.33,1.76])rod([1,1.9,z],[1,2.04,z],.012,white)
+ for(let y of [1.83,1.967])B(.515,y,.034,.94,.087,.044,blue)
+ if(id!==1){
+ let color=['','','e0e2df','243960','c8dce4'][id],end=id===4?1.04:1.817;
+ let p=(i,h)=>[.923+.024*Math.cos(i*.59),h?2.83:1.772+.012*Math.sin(i*.59),.05+end*i/160]
+ for(let i=0;i<160;i++)quad(p(i,0),p(i,1),p(i+1,1),p(i+1,0),color,4)
+ B(.928,2.804,.05+end/2,.064,.089,end,id===3?'679ec6':pale)
+ B(.50,2.29,.082,.86,1.06,.025,color,4)
+ }
+ group='Wardrobe_'+id
+ B(.513,.073,.295,.913,.12,.506,'8d877c')
+ B(.513,.848,.294,.968,1.465,.548,blue,1)
+ B(.515,1.585,.294,.988,.027,.563,edge)
+ for(let [y,h] of [[.215,.186],[.412,.19],[1.045,1.058]]){
+ B(.749,y,.582,.474,h,.022,'78bbc9',1)
+ B(.751,y-h/2,.584,.471,.005,.02,'477885')
+ line([[.927,y-.051,.595],[.927,y-.045,.625],[.927,y+.045,.625],[.927,y+.051,.595]],.006,chrome)
+ }
+ for(let z of [.13,.293,.456]){
+ B(1.01,1.298,z,.021,.067,.041,white);line([[1.017,1.28,z],[1.045,1.26,z],[1.052,1.29,z]],.005,steel)
+ }
+ if(id===1)for(let i=0;i<19;i++)B(1.057+.009*Math.sin(i),1.068,.191+i*.011,.017,.421+.018*Math.cos(i),.012,'f6e5bd')
+ group='Desk_'+id
+ B(.32,.747,1.285,.624,.036,1.426,edge,1);B(.813,.747,1.83,.365,.036,.338,edge,1)
+ B(.513,.398,1.85,.938,.657,.28,wood,1);B(.75,.404,1.7,.442,.637,.024,blue)
+ B(.513,.397,1.988,.942,.679,.026,wood,1)
+ B(.017,1.178,1.286,.03,.823,1.416,'ccb99e',1)
+ for(let y of [1.284,1.565])B(.174,y,1.277,.325,.024,1.41,wood,1)
+ for(let z of [.594,1.012,1.503,1.972])B(.174,1.424,z,.326,.272,.021,wood,1)
+ B(.332,1.179,1.957,.65,.826,.025,wood,1);B(.32,1.162,1.697,.631,.794,.023,wood,1)
+ for(let y of [1.015,1.294])B(.326,y,1.827,.635,.023,.266,edge)
+ B(.281,1.265,1.134,.062,.015,.956,'fff6d8',3)
+ B(.04,.907,1.108,.022,.087,.214,white)
+ for(let z of [1.048,1.12,1.18])for(let j of [-1,1])B(.053,.91,z+j*.012,.005,.013,.006,dark)
+ for(let j=0;j<5+id;j++){let h=.154+.047*Math.cos(j*13+id);B(.204,1.297+h/2,.637+j*.038,.183,h,.036,['415376','c98368','f4e4bb','587870','dae6ea'][(j+id)%5]);B(.298,1.329,.637+j*.038,.006,.006,.031,white)}
+ if(id!==2){
+ B(.375,.777,1.165,.29,.02,.442,dark);B(.242,.925,1.165,.024,.3,.443,ink)
+ B(.256,.925,1.165,.006,.268,.414,'305871')
+ for(let i=0;i<9;i++)B(.261,1.027-.016*i,1.09+.016*(i%3),.003,.004,.132+.031*(i%3),i%2?'81cecb':'deb993')
+ for(let j=0;j<5;j++)B(.355+j*.03,.789,1.162,.024,.004,.387,'495257')
+ }
+ rod([.489,.766,.742],[.489,.98,.742],.036,id===3?'bd2440':mesh,20)
+ rod([.489,.95,.742],[.489,.962,.742],.037,chrome,20)
+ group='Chair_'+id
+ let q=id===3?.133:0;X+=S*q
+ B(.79,.457,1.169,.465,.085,.477,dark)
+ for(let z of [.944,1.394]){
+ line([[.563,.47,z],[.563,.056,z],[.592,.025,z],[1.012,.025,z],[1.034,.044,z],[1.034,.42,z]],.014,chrome)
+ line([[.62,.46,z],[.62,.656,z],[.65,.681,z],[1.055,.681,z],[1.055,.464,z]],.017,dark)
+ B(.812,.686,z,.323,.029,.05,dark)
+ line([[.99,.447,z],[1.031,.636,z],[1.084,1.049,z]],.019,dark)
+ }
+ quad([1.007,.517,.953],[1.077,1.044,.953],[1.077,1.044,1.385],[1.007,.517,1.385],mesh,4)
+ for(let [x,y] of [[1.009,.513],[1.048,.712],[1.082,1.045]])B(x,y,1.17,.036,.039,.476,dark)
+ X-=S*q
+ }
+}
+
+let canvas=document.querySelector('canvas'),g=canvas.getContext('webgl2',{antialias:false});
+if(!g){document.querySelector('footer').textContent='请使用开启硬件加速的 Edge 或 Chrome 打开';throw Error('WebGL2')}
+function program(v,f){
+ let p=g.createProgram()
+ for(let [t,s] of [[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){
+ let a=g.createShader(t);g.shaderSource(a,'#version 300 es\nprecision highp float;\n'+s);g.compileShader(a);if(!g.getShaderParameter(a,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(a));g.attachShader(p,a)}
+ g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));g.useProgram(p);return p
+}
+let scene=program(`layout(location=0) in vec3 pos;layout(location=1) in vec3 color;layout(location=2) in float kind;out vec3 P,C;flat out float K;
+uniform vec3 eye,R,U,F;uniform vec2 lens;
+void main(){P=pos;C=color;K=kind;vec3 d=P-eye;float z=dot(d,F);gl_Position=vec4(vec2(dot(d,R),dot(d,U))*lens,z*1.00334-.0601,z);}`,
+`in vec3 P,C;flat in float K;out vec4 frag;uniform float day;
+float hash(vec2 q){return fract(52.982*fract(dot(q,vec2(.06711,.005838))));}
+void main(){
+ vec3 n=normalize(cross(dFdx(P),dFdy(P)));
+ float x=abs(P.x),y=P.y,z=P.z;
+ vec2 uv=abs(n.y)>.6?P.xz:vec2(P.x+P.z,y);
+ float grain=hash(floor(uv*790.))-.5;
+ float tex=.018*grain;
+ if(K==1.)tex+=.015*sin(uv.x*326.+sin(uv.y*5.+uv.x*14.)*1.6)+.012*sin(uv.x*113.);
+ if(K==4.)tex+=.042*grain;
+ float desk=1.-smoothstep(.72,1.53,abs(z-2.82)-.56);
+ float shadow=smoothstep(.68,1.65,x)*(1.-smoothstep(1.53,1.76,y))*smoothstep(.24,.75,min(z,5.64-z));
+ vec3 l=normalize(vec3(-P.x,3.18-y,clamp(2.82-z,-.99,.99)));
+ float dif=max(dot(n,l),0.);
+ float fill=max(0.,dot(n,normalize(vec3(-P.x,.5,4.8-z))));
+ vec3 col=(C+tex)*(.74+.265*dif+.105*fill-.23*shadow);
+ col*=mix(vec3(.26,.33,.44),vec3(1.),day);
+ float dz=abs(abs(z-2.82)-1.10);
+ float lamp=exp(-3.3*pow(abs(x-1.40),2.)-4.*dz*dz-3.*pow(abs(y-1.2),2.))*step(y,1.29)*smoothstep(.72,1.36,x);
+ col+=C*vec3(.49,.351,.197)*lamp;
+ if(y<.01){float ao=exp(-18.*pow(abs(x-.91),2.)-10.*dz*dz);col*=1.-.27*ao;col+=vec3(.083)*exp(-6.*P.x*P.x);}
+ if(K==3.)col=y>3.?vec3(.2+.8*day):C*1.11;
+ frag=vec4(col,1.);
+}`)
+let all=[],ends=[]
+for(let [name,a] of Object.entries(parts).sort(([a],[b])=>Number(a==='Ceiling')-Number(b==='Ceiling'))){ends.push(all.length/7);for(let v of a)all.push(v)}
+let buf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,new Float32Array(all),g.STATIC_DRAW)
+for(let i=0;i<3;i++){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,i==2?1:3,g.FLOAT,false,28,12*i)}
+let post=program(`out vec2 uv;void main(){uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(uv*2.-1.,0.,1.);}`,`
+in vec2 uv;uniform highp sampler2D depth;uniform sampler2D img;uniform vec2 lens;out vec4 frag;
+vec3 point(vec2 v){return vec3((2.*v-1.)/lens,1.)*(.03005/(1.00167-texture(depth,v).r));}
+void main(){vec3 p=point(uv);vec3 n=normalize(cross(dFdy(p),dFdx(p)));float occ=0.;
+vec2 a=vec2(.7071);for(int i=0;i<24;i++){
+ a=mat2(-.7374,.6755,-.6755,-.7374)*a;float r=(float(i)+1.)/24.;
+ vec3 d=point(uv+a*(.004+.105*r*r)*lens/p.z)-p;float h=length(d)+.00001;
+ occ+=max(0.,dot(n,d)/h-.085)*max(0.,1.-h*3.2);
+}
+vec3 c=texture(img,uv).rgb*(1.-min(.49,occ*.073));frag=vec4(c*(1.025-.16*dot(uv-.5,uv-.5)),1.);}`)
+let fb=g.createFramebuffer(),textures=[g.createTexture(),g.createTexture()]
+function resize(){
+ let d=Math.min(2,1600/innerWidth,1450/innerHeight);canvas.width=innerWidth*d;canvas.height=innerHeight*d;g.viewport(0,0,canvas.width,canvas.height);g.bindFramebuffer(g.FRAMEBUFFER,fb)
+ textures.forEach((t,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,i?g.DEPTH_COMPONENT24:g.RGBA8,canvas.width,canvas.height,0,i?g.DEPTH_COMPONENT:g.RGBA,i?g.UNSIGNED_INT:g.UNSIGNED_BYTE,null)
+ for(let k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.NEAREST)
+ for(let k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE)
+ g.framebufferTexture2D(g.FRAMEBUFFER,i?g.DEPTH_ATTACHMENT:g.COLOR_ATTACHMENT0,g.TEXTURE_2D,t,0)})
+ draw()
+}
+let eye,yaw,pitch,mode,day=1,buttons=[...document.querySelectorAll('button')],keys={}
+function draw(){
+ let s=Math.sin(yaw),c=Math.cos(yaw),h=Math.cos(pitch),v=Math.sin(pitch),aspect=canvas.width/canvas.height,f=mode===3?Math.min(2.16,aspect*3.12):Math.min(mode===1?1.24:1.49,aspect*1.26)
+ g.bindFramebuffer(g.FRAMEBUFFER,fb);g.clearColor(.105,.158,.186,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.enable(g.DEPTH_TEST);g.useProgram(scene)
+ for(let [k,a] of Object.entries({eye,R:[c,0,s],F:[s*h,v,-c*h],U:[-s*v,h,c*v]}))g.uniform3fv(g.getUniformLocation(scene,k),a)
+ g.uniform2f(g.getUniformLocation(scene,'lens'),f/aspect,f);g.uniform1f(g.getUniformLocation(scene,'day'),day)
+ g.drawArrays(g.TRIANGLES,0,mode===3?ends.at(-1):all.length/7)
+ g.bindFramebuffer(g.FRAMEBUFFER,null);g.disable(g.DEPTH_TEST);g.useProgram(post);g.uniform2f(g.getUniformLocation(post,'lens'),f/aspect,f);g.uniform1i(g.getUniformLocation(post,'depth'),1);g.uniform1i(g.getUniformLocation(post,'img'),0);g.drawArrays(g.TRIANGLES,0,3)
+}
+function preset(i){
+ mode=i;[eye,yaw,pitch]=[[[0,1.44,5.36],0,-.064],[[.41,1.41,1.83],-pi/2,-.208],[[0,1.52,.34],pi,-.11],[[0,10.26,2.82],0,-pi/2]][i];buttons.forEach((b,j)=>b.classList.toggle('on',i===j));draw()
+}
+buttons.forEach((b,i)=>b.onclick=()=>{if(i===4){day=1-day;b.textContent=day?'关灯':'开灯';draw()}else preset(i)})
+function move(a,b){
+ if(mode===3)return
+ let x=eye[0]+a*Math.sin(yaw)+b*Math.cos(yaw),z=eye[2]-a*Math.cos(yaw)+b*Math.sin(yaw);
+ const limit=(x,b,c)=>Math.min(c,Math.max(b,x));eye[0]=limit(x,-.49,.49);eye[2]=limit(z,.26,5.44);draw()
+}
+let drag;canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null
+canvas.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.004;pitch=Math.max(-pi/2,Math.min(1.49,pitch-(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY];draw()}
+canvas.onwheel=e=>move(-Math.sign(e.deltaY)*.18,0)
+onkeydown=e=>{keys[e.code]=1;if(e.key==='h'||e.key==='H')document.body.classList.toggle('clean');if('1234'.includes(e.key))preset(+e.key-1)}
+onkeyup=e=>keys[e.code]=0;onblur=()=>keys={}
+let last=0;function step(t){let d=Math.min(.05,(t-last)/1000)*1.5;last=t;let a=(keys.KeyW||0)-(keys.KeyS||0),b=(keys.KeyD||0)-(keys.KeyA||0);if(a||b)move(a*d,b*d);requestAnimationFrame(step)}
+onresize=resize;preset(0);resize();requestAnimationFrame(step)
+</script></html>

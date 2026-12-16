@@ -1,0 +1,9 @@
+data/
+.env*
+*.sqlite*
+*.log
+*.blend*
+*.zip
+__pycache__/
+.venv/
+room-local/
