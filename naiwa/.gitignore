@@ -1,0 +1,7 @@
+node_modules/
+model/source/
+*.glb
+*.vrm
+*.wav
+*.png
+*.pdf
